@@ -1,0 +1,46 @@
+/* ==UserStyle==
+@name       VOZ-IMAGER
+@namespace  vund9x
+@version    2026.05.05.01
+==/UserStyle== */
+
+@-moz-document domain("voz.vn") {
+    .bbImageWrapper {
+        display: inline-block;
+    }
+
+    .bbImageWrapper:has(+ .bbImageWrapper),
+    .bbImageWrapper:has(+ br + .bbImageWrapper),
+    .bbImageWrapper:has(+ br + br + .bbImageWrapper) {
+        padding-right: 5px;
+    }
+
+    .bbImageWrapper+br:has(+ .bbImageWrapper),
+    .bbImageWrapper+br:has(+ br + .bbImageWrapper),
+    .bbImageWrapper+br+br:has(+ .bbImageWrapper),
+    a:has(> img)+br:has(+ a > img),
+    a:has(> img)+br:has(+ br + a > img),
+    a:has(> img)+br+br:has(+ a > img) {
+        display: none;
+    }
+
+    .bbImage:not([style="width: 100px"]):not([width="80"][height="80"]) {
+        max-height: 460px !important;
+        width: auto !important;
+    }
+
+    /* Resize images in embedded links, including Flickr */
+    a[href*="flickr.com"] img,
+    a[href*="flic.kr"] img,
+    img[src*="flickr.com"],
+    img[src*="staticflickr.com"] {
+        max-height: 460px !important;
+        width: auto !important;
+    }
+
+    /* Remove <br> between flickr-embed-frame iframes */
+    iframe.flickr-embed-frame+br:has(+ iframe.flickr-embed-frame),
+    iframe.flickr-embed-frame+br+br:has(+ iframe.flickr-embed-frame) {
+        display: none;
+    }
+}

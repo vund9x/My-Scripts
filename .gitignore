@@ -1,0 +1,6 @@
+# Thư mục sao lưu / nháp
+BAK/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
