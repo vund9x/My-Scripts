@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Voz Super Script
 // @namespace    VuND9x
-// @version      2026.01.29.01
+// @version      2026.11.11.01
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=voz.vn
 // @description  Tổng hợp các script voz: Hiện Join date, Hiện nick bị KIA, Oánh dấu chủ thớt, Hiện Reaction Score.
 // @author       Vozers & Antigravity
@@ -239,18 +239,12 @@
       // Combines Join Date and Score fetching
       const token = document.getElementsByName("_xfToken")[0]?.value || "";
       const requestUri = document.location.pathname;
-      // The profilePath usually is /u/username.id/
-      // Original used: `https://voz.vn/u/${encodeURIComponent(username)}.${id}/?tooltip=true...`
-      // Reaction score used: `https://voz.vn${user.url}?tooltip=true...`
-      // both result in same URL structure.
-
-      // If we don't have profilePath, construct it
-      let url = "";
-      if (profilePath) {
-        url = `https://voz.vn${profilePath}`;
-      } else {
-        url = `https://voz.vn/u/${encodeURIComponent(username)}.${id}/`;
-      }
+      // The profilePath usually is /u/username.id/. Use the current host so
+      // tooltip requests stay on the mirror where the script is running.
+      const baseUrl = window.location.origin;
+      const url = profilePath
+        ? new URL(profilePath, baseUrl).href
+        : `${baseUrl}/u/${encodeURIComponent(username)}.${id}/`;
 
       const queryUrl = `${url}?tooltip=true&_xfRequestUri=${encodeURIComponent(requestUri)}&_xfWithData=1&_xfToken=${encodeURIComponent(token)}&_xfResponseType=json`;
 
@@ -319,7 +313,7 @@
     function fetchKiaStatus(id, username) {
       const token = document.getElementsByName("_xfToken")[0]?.value || "";
       const requestUri = document.location.pathname;
-      const queryUrl = `https://voz.vn/index.php?members/find&q=${encodeURIComponent(username)}&_xfRequestUri=${encodeURIComponent(requestUri)}&_xfWithData=1&_xfToken=${encodeURIComponent(token)}&_xfResponseType=json`;
+      const queryUrl = `${window.location.origin}/index.php?members/find&q=${encodeURIComponent(username)}&_xfRequestUri=${encodeURIComponent(requestUri)}&_xfWithData=1&_xfToken=${encodeURIComponent(token)}&_xfResponseType=json`;
 
       const xhr = new XMLHttpRequest();
       xhr.open("GET", queryUrl);

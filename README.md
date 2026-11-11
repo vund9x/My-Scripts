@@ -26,13 +26,22 @@ Tổng hợp các script cá nhân dùng với Tampermonkey/Stylus để cải t
   - Hiện Reaction Score.
 - Có menu bật/tắt từng tính năng trong Tampermonkey/Violentmonkey.
 
-### 4) [VozImg.css](browser/styles/VozImg.css)
+### 4) [Duolingo Progress Tracker.user.js](browser/scripts/Duolingo%20Progress%20Tracker.user.js)
+- Dùng cho `https://www.duolingo.com/*` và `https://preview.duolingo.com/*`.
+- Tính năng:
+  - Hiển thị widget nổi (glassmorphism mờ đẹp mắt) ở góc màn hình để theo dõi tiến trình (Cửa, Phần, Bài).
+  - Hỗ trợ kéo thả widget tự do để thay đổi vị trí và ghi nhớ tọa độ.
+  - Tự động tăng số Bài học khi hoàn thành bài học thông qua bộ chặn fetch session API.
+  - Quét trang `/learn` và gợi ý đồng bộ Cửa (Section) và Phần (Unit) khi phát hiện chênh lệch.
+  - Hỗ trợ thu gọn thành badge nhỏ hoặc bấm điều chỉnh tay qua nút +/- và nhập số trực tiếp.
+
+### 5) [VozImg.css](browser/styles/VozImg.css)
 - UserStyle cho VOZ (Stylus).
 - Tự căn ảnh liền kề gọn hơn, ẩn các `<br>` thừa giữa ảnh.
 - Giới hạn chiều cao ảnh lớn để dễ đọc topic.
 - Tối ưu hiển thị ảnh/nhúng từ Flickr.
 
-### 5) [update-dockers.sh](system/shell/update-dockers.sh)
+### 6) [update-dockers.sh](system/shell/update-dockers.sh)
 - Script bash tự động sao lưu cấu hình (`docker-compose.yml`, `.env`) và cập nhật các service Docker Compose (như AdGuard Home, Nginx Proxy Manager).
 - Tự động dọn dẹp các image rác (dangling) sau khi cập nhật thành công.
 
@@ -52,6 +61,7 @@ Tổng hợp các script cá nhân dùng với Tampermonkey/Stylus để cải t
    - [Maximize Video.user.js](browser/scripts/Maximize%20Video.user.js)
    - [Handlers Helper for Chromium.user.js](browser/scripts/Handlers%20Helper%20for%20Chromium.user.js)
    - [Voz Super Script.user.js](browser/scripts/Voz%20Super%20Script.user.js)
+   - [Duolingo Progress Tracker.user.js](browser/scripts/Duolingo%20Progress%20Tracker.user.js)
 2. Mở Stylus, tạo style mới và sao chép nội dung:
    - [VozImg.css](browser/styles/VozImg.css)
 3. Lưu lại và tải lại trang web để áp dụng.
