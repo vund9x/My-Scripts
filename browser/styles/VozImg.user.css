@@ -1,47 +1,51 @@
 /* ==UserStyle==
 @name       VOZ-IMAGER
 @namespace  vund9x
-@version    2026.12.13.02
+@version    2026.12.13.07
 ==/UserStyle== */
 
 @-moz-document domain("voz.vn") {
     :root {
-        /* Uniform row height for post images. Tweak to taste. */
+        /* Uniform row height for gallery images. Tweak to taste. */
         --voz-img-height: 460px;
         --voz-img-gap: 4px;
         /* Vertical space between image rows (replaces the removed <br>). */
         --voz-img-row-gap: 4px;
     }
 
-    /*
-     * Fixed height keeps every photo on a 460px row:
-     * - rows pack tightly, no ragged holes between mixed portrait/landscape shots;
-     * - the final box is reserved before the file arrives (aspect-ratio + width/height
-     *   attributes), so #post-xxxx anchors do not drift while images load.
-     * Small inline images (smilies, 100px thumbnails) are excluded so they never upscale.
-     */
-    .message-content .bbImage:not(
-        [style*="width: 100px"],
-        [width="16"], [width="20"], [width="24"], [width="32"], [width="40"],
-        [width="48"], [width="56"], [width="64"], [width="80"], [width="96"],
-        [width="100"], [width="120"], [width="150"], [width="200"],
-        .bbCodeBlock *,
-        .message-signature *
-    ) {
-        display: block;
-        height: var(--voz-img-height) !important;
+    /* Cap every in-post image; max-height never upscales emojis. */
+    .message-content .bbImage {
+        max-height: var(--voz-img-height) !important;
         width: auto !important;
         max-width: 100% !important;
     }
 
-    /* External images without size attributes: reserve a stable box until loaded. */
-    .message-content .bbImage:not([width]),
-    .message-content .bbImage:not([height]) {
+    /*
+     * Gallery sizing for both containers VOZ uses: bbImageWrapper (uploads) and
+     * plain <a> links (hotlinked photos have no wrapper). Pasted GIFs are
+     * excluded so emoji/reaction images keep their natural inline size.
+     * Signature images are excluded here and capped separately below.
+     */
+    .message-content .bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]) img.bbImage,
+    .message-content a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *) > img.bbImage {
+        display: block;
+        height: var(--voz-img-height) !important;
+    }
+
+    /* Gallery images without usable size attrs: reserve a stable box until loaded. */
+    .message-content .bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]) img.bbImage:not([width]),
+    .message-content .bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]) img.bbImage:not([height]),
+    .message-content .bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]) img.bbImage[width=""],
+    .message-content .bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]) img.bbImage[height=""],
+    .message-content a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *) > img.bbImage:not([width]),
+    .message-content a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *) > img.bbImage:not([height]),
+    .message-content a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *) > img.bbImage[width=""],
+    .message-content a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *) > img.bbImage[height=""] {
         aspect-ratio: auto 3 / 2;
     }
 
-    .bbImageWrapper,
-    a:has(> img.bbImage) {
+    .bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]),
+    .message-content a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *) {
         display: inline-block;
         max-width: 100%;
         vertical-align: top;
@@ -49,13 +53,9 @@
         margin: 0 var(--voz-img-gap) var(--voz-img-row-gap) 0;
     }
 
-    /* Quoted and signature images stay compact instead of filling the row. */
-    .bbCodeBlock .bbImage {
-        height: auto !important;
-        max-height: 220px !important;
-    }
-
-    .message-signature .bbImage {
+    /* Signature images stay compact instead of filling the row. */
+    .message-content .message-signature .bbImageWrapper img.bbImage[data-src],
+    .message-content .message-signature img.bbImage {
         height: auto !important;
         max-height: 150px !important;
     }
@@ -85,13 +85,23 @@
         width: auto !important;
     }
 
-    /* Drop <br> runs (up to 3) between media items so images flow in rows. */
-    :is(.bbImageWrapper, a:has(> img.bbImage), iframe.flickr-embed-frame) + br:has(+ :is(.bbImageWrapper, a:has(> img.bbImage), iframe.flickr-embed-frame)),
-    :is(.bbImageWrapper, a:has(> img.bbImage), iframe.flickr-embed-frame) + br + br:has(+ :is(.bbImageWrapper, a:has(> img.bbImage), iframe.flickr-embed-frame)),
-    :is(.bbImageWrapper, a:has(> img.bbImage), iframe.flickr-embed-frame) + br:has(+ br + :is(.bbImageWrapper, a:has(> img.bbImage), iframe.flickr-embed-frame)),
-    :is(.bbImageWrapper, a:has(> img.bbImage), iframe.flickr-embed-frame) + br + br + br:has(+ :is(.bbImageWrapper, a:has(> img.bbImage), iframe.flickr-embed-frame)),
-    :is(.bbImageWrapper, a:has(> img.bbImage), iframe.flickr-embed-frame) + br + br:has(+ br + :is(.bbImageWrapper, a:has(> img.bbImage), iframe.flickr-embed-frame)),
-    :is(.bbImageWrapper, a:has(> img.bbImage), iframe.flickr-embed-frame) + br:has(+ br + br + :is(.bbImageWrapper, a:has(> img.bbImage), iframe.flickr-embed-frame)) {
+    /*
+     * Drop <br> runs (up to 3) between media items so images flow in rows.
+     * The right side of :has() must not wrap media in :is(); Chrome anchors
+     * the :is() subject at the sibling, so use ":is(a, .bbImageWrapper) > img".
+     */
+    :is(.bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]), a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *), iframe.flickr-embed-frame) + br:has(+ :is(a, .bbImageWrapper):not([style*="width: 100px"]):not([data-src*=".gif" i]) > img.bbImage:not([data-src*=".gif" i]):not(.message-signature *)),
+    :is(.bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]), a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *), iframe.flickr-embed-frame) + br:has(+ iframe.flickr-embed-frame),
+    :is(.bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]), a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *), iframe.flickr-embed-frame) + br + br:has(+ :is(a, .bbImageWrapper):not([style*="width: 100px"]):not([data-src*=".gif" i]) > img.bbImage:not([data-src*=".gif" i]):not(.message-signature *)),
+    :is(.bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]), a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *), iframe.flickr-embed-frame) + br + br:has(+ iframe.flickr-embed-frame),
+    :is(.bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]), a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *), iframe.flickr-embed-frame) + br:has(+ br + :is(a, .bbImageWrapper):not([style*="width: 100px"]):not([data-src*=".gif" i]) > img.bbImage:not([data-src*=".gif" i]):not(.message-signature *)),
+    :is(.bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]), a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *), iframe.flickr-embed-frame) + br:has(+ br + iframe.flickr-embed-frame),
+    :is(.bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]), a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *), iframe.flickr-embed-frame) + br + br + br:has(+ :is(a, .bbImageWrapper):not([style*="width: 100px"]):not([data-src*=".gif" i]) > img.bbImage:not([data-src*=".gif" i]):not(.message-signature *)),
+    :is(.bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]), a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *), iframe.flickr-embed-frame) + br + br + br:has(+ iframe.flickr-embed-frame),
+    :is(.bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]), a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *), iframe.flickr-embed-frame) + br + br:has(+ br + :is(a, .bbImageWrapper):not([style*="width: 100px"]):not([data-src*=".gif" i]) > img.bbImage:not([data-src*=".gif" i]):not(.message-signature *)),
+    :is(.bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]), a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *), iframe.flickr-embed-frame) + br + br:has(+ br + iframe.flickr-embed-frame),
+    :is(.bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]), a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *), iframe.flickr-embed-frame) + br:has(+ br + br + :is(a, .bbImageWrapper):not([style*="width: 100px"]):not([data-src*=".gif" i]) > img.bbImage:not([data-src*=".gif" i]):not(.message-signature *)),
+    :is(.bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]), a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *), iframe.flickr-embed-frame) + br:has(+ br + br + iframe.flickr-embed-frame) {
         display: none;
     }
 }
