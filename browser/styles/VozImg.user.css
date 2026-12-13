@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name       VOZ-IMAGER
 @namespace  vund9x
-@version    2026.12.13.09
+@version    2026.12.13.10
 ==/UserStyle== */
 
 @-moz-document domain("voz.vn") {
@@ -13,8 +13,14 @@
         --voz-img-row-gap: 4px;
     }
 
-    /* Cap every in-post image; max-height never upscales emojis. */
-    .message-content .bbImage {
+    /*
+     * Cap every in-post image; max-height never upscales emojis.
+     * width:auto must not apply to small explicit sizes: the width attribute
+     * is only a presentational hint, and overriding it (together with the
+     * site's height:auto) makes the browser fall back to the intrinsic HD
+     * dimensions instead of the authored 80x80.
+     */
+    .message-content .bbImage:not([width="16"], [width="20"], [width="24"], [width="32"], [width="40"], [width="48"], [width="56"], [width="64"], [width="72"], [width="80"], [width="96"], [width="100"], [width="120"], [width="128"], [width="150"], [width="160"], [width="200"], [width="250"], [width="300"]) {
         max-height: var(--voz-img-height) !important;
         width: auto !important;
         max-width: 100% !important;
