@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name       VOZ-IMAGER
 @namespace  vund9x
-@version    2026.12.13.07
+@version    2026.12.13.09
 ==/UserStyle== */
 
 @-moz-document domain("voz.vn") {
@@ -24,10 +24,11 @@
      * Gallery sizing for both containers VOZ uses: bbImageWrapper (uploads) and
      * plain <a> links (hotlinked photos have no wrapper). Pasted GIFs are
      * excluded so emoji/reaction images keep their natural inline size.
-     * Signature images are excluded here and capped separately below.
+     * Small explicit sizes ([IMG size="80x80"] renders width="80" height="80")
+     * are excluded too, so those emoji keep their authored size.
      */
-    .message-content .bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]) img.bbImage,
-    .message-content a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *) > img.bbImage {
+    .message-content .bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]) img.bbImage:not([width="16"], [width="20"], [width="24"], [width="32"], [width="40"], [width="48"], [width="56"], [width="64"], [width="72"], [width="80"], [width="96"], [width="100"], [width="120"], [width="128"], [width="150"], [width="160"], [width="200"], [width="250"], [width="300"]),
+    .message-content a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *) > img.bbImage:not([width="16"], [width="20"], [width="24"], [width="32"], [width="40"], [width="48"], [width="56"], [width="64"], [width="72"], [width="80"], [width="96"], [width="100"], [width="120"], [width="128"], [width="150"], [width="160"], [width="200"], [width="250"], [width="300"]) {
         display: block;
         height: var(--voz-img-height) !important;
     }
@@ -44,8 +45,8 @@
         aspect-ratio: auto 3 / 2;
     }
 
-    .bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]),
-    .message-content a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *) {
+    .bbImageWrapper:not([style*="width: 100px"]):not([data-src*=".gif" i]):not(:has(> img.bbImage:is([width="16"], [width="20"], [width="24"], [width="32"], [width="40"], [width="48"], [width="56"], [width="64"], [width="72"], [width="80"], [width="96"], [width="100"], [width="120"], [width="128"], [width="150"], [width="160"], [width="200"], [width="250"], [width="300"]))),
+    .message-content a:has(> img.bbImage:not([data-src*=".gif" i])):not(.message-signature *):not(:has(> img.bbImage:is([width="16"], [width="20"], [width="24"], [width="32"], [width="40"], [width="48"], [width="56"], [width="64"], [width="72"], [width="80"], [width="96"], [width="100"], [width="120"], [width="128"], [width="150"], [width="160"], [width="200"], [width="250"], [width="300"]))) {
         display: inline-block;
         max-width: 100%;
         vertical-align: top;
